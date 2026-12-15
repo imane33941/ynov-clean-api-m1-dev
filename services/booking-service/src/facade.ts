@@ -40,6 +40,7 @@ export interface BookingView {
 /** Les codes d'erreur stables : une règle violée lève une erreur dont la propriété `code` vaut l'un d'eux. */
 export type BookingErrorCode =
   | 'invalid-quantity'
+  | 'invalid-batch-size'
   | 'event-not-found'
   | 'event-not-bookable'
   | 'event-sold-out'
@@ -59,6 +60,12 @@ export interface BookingCoreDeps {
 
 export interface BookingCore {
   reserve(cmd: { eventId: string; userId: string; userEmail: string; quantity: number }): Promise<BookingView>
+  /** Règle 13 : 1 à 4 réservations en une fois, tout ou rien. Résultats dans l'ordre de `items`. */
+  reserveMany(cmd: {
+    userId: string
+    userEmail: string
+    items: Array<{ eventId: string; quantity: number }>
+  }): Promise<BookingView[]>
   cancel(cmd: { bookingId: string; userId: string }): Promise<BookingView>
   get(query: { bookingId: string; userId: string }): Promise<BookingView>
 }
@@ -74,6 +81,7 @@ export function createBookingCore(deps: BookingCoreDeps): BookingCore {
   })
   return {
     reserve: async (cmd) => toView(await useCases.reserve(cmd)),
+    reserveMany: async (cmd) => (await useCases.reserveMany(cmd)).map(toView),
     cancel: async (cmd) => toView(await useCases.cancel(cmd)),
     get: async (query) => toView(await useCases.get(query)),
   }

@@ -1,6 +1,7 @@
 /** Les codes d'erreur métier stables (aucun code HTTP ici). */
 export type BookingErrorCode =
   | 'invalid-quantity'
+  | 'invalid-batch-size'
   | 'event-not-found'
   | 'event-not-bookable'
   | 'event-sold-out'

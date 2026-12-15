@@ -3,6 +3,9 @@ import { assertBookable, type Event } from './event.ts'
 
 export const MIN_SEATS_PER_BOOKING = 1
 export const MAX_SEATS_PER_BOOKING = 10
+/** Règle 13 : un lot porte sur 1 à 4 réservations. */
+export const MIN_BOOKINGS_PER_BATCH = 1
+export const MAX_BOOKINGS_PER_BATCH = 4
 /** Règle 8 : on peut annuler jusqu'à 24 h avant le début, 24 h pile comprises. */
 export const CANCELLATION_DEADLINE_MS = 24 * 60 * 60 * 1000
 
@@ -32,6 +35,16 @@ export function assertValidQuantity(quantity: unknown): asserts quantity is numb
     throw new BookingError(
       'invalid-quantity',
       `Une réservation porte sur ${MIN_SEATS_PER_BOOKING} à ${MAX_SEATS_PER_BOOKING} places entières`,
+    )
+  }
+}
+
+/** Règle 13 : un lot est une liste de 1 à 4 réservations. */
+export function assertValidBatchSize(items: unknown): asserts items is readonly unknown[] {
+  if (!Array.isArray(items) || items.length < MIN_BOOKINGS_PER_BATCH || items.length > MAX_BOOKINGS_PER_BATCH) {
+    throw new BookingError(
+      'invalid-batch-size',
+      `Un lot porte sur ${MIN_BOOKINGS_PER_BATCH} à ${MAX_BOOKINGS_PER_BATCH} réservations`,
     )
   }
 }
